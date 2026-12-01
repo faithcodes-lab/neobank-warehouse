@@ -39,5 +39,8 @@ jobs:
       - name: load into bigquery
         run: python loader/load.py
 
+      - name: check the raw data is fresh
+        run: dbt source freshness --profiles-dir ci --target prod
+
       - name: build and test the warehouse
         run: dbt build --profiles-dir ci --target prod
