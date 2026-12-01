@@ -1,11 +1,11 @@
 -- One row per calendar day. No source sends a calendar, so it is generated
 -- from a date range wide enough to cover every date in the data: the first
--- signups in 2020 through to the end of 2026.
+-- signups in 2020 through to the end of next year, so it never runs out.
 
 with days as (
 
     select date_day
-    from unnest(generate_date_array('2020-01-01', '2026-12-31')) as date_day
+    from unnest(generate_date_array('2020-01-01', last_day(date_add(current_date(), interval 1 year), year))) as date_day
 
 )
 

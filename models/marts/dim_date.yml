@@ -3,7 +3,7 @@ version: 2
 models:
   - name: dim_date
     description: >
-      One row per calendar day from 2020-01-01 to 2026-12-31. Generated rather than
+      One row per calendar day from 2020-01-01 to the end of next year. Generated rather than
       loaded, because no source sends a calendar. Join a fact table's date to date_day
       to filter or group by month, weekday or weekend.
     columns:
