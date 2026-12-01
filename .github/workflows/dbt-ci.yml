@@ -1,0 +1,33 @@
+
+name: dbt ci
+
+on:
+  pull_request:
+    branches: [develop, main]  # pull requests into either branch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: get the code
+        uses: actions/checkout@v4
+
+      - name: install python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: install packages
+        run: pip install -r requirements.txt
+
+      - name: log in to google cloud as pipeline-robot
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: build and test the warehouse in dbt_ci
+        run: dbt build --profiles-dir ci --target ci
