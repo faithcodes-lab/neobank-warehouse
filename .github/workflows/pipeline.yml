@@ -40,4 +40,4 @@ jobs:
         run: python loader/load.py
 
       - name: build and test the warehouse
-        run: dbt build --profiles-dir ci
+        run: dbt build --profiles-dir ci --target prod

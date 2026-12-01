@@ -1,5 +1,5 @@
-# dbt connection settings for the scheduled GitHub Actions run. It is a copy of the
-# laptop's dbt settings, placed inside the repo so the robot can find it.
+# dbt connection settings for GitHub Actions. dev builds into dbt_dev for testing,
+# prod builds into analytics, the real warehouse that the daily run fills.
 neobank_warehouse:
   target: dev # use the settings dev
   outputs:
@@ -12,3 +12,13 @@ neobank_warehouse:
       threads: 4 # build up to 4 models at the same time
       timeout_seconds: 300 # wait up to 5 minutes for a model to finish building
       priority: interactive # run queries now, not when Big query is quiet.
+
+    prod:
+      type: bigquery
+      method: oauth
+      project: neobank-warehouse
+      dataset: analytics # the real warehouse, built only by the daily run
+      location: EU
+      threads: 4
+      timeout_seconds: 300
+      priority: interactive
