@@ -79,7 +79,7 @@ Every model declares its grain, carries a description, and has at least one test
 Schema level tests cover uniqueness, nullability and referential integrity. Beyond those, tests
 assert things that are true of the business rather than of the table:
 
-- ledger entries for a transaction sum to zero, because double entry bookkeeping requires it
+- the money in and out of each account's daily balance matches its payments
 - an authorisation always precedes its settlement
 - no transaction is dated in the future
 
