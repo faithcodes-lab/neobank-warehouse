@@ -6,7 +6,7 @@ name: pipeline
 
 on:
   schedule:
-    - cron: "0 6 * * *"  # every day at 06:00 UTC
+    - cron: "17 6 * * *"  # every day at 06:17 UTC, off the hour when GitHub is busiest
   workflow_dispatch:     # adds a "Run workflow" button for running it by hand
 
 permissions:
