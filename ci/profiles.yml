@@ -22,3 +22,13 @@ neobank_warehouse:
       threads: 4
       timeout_seconds: 300
       priority: interactive
+
+    ci:
+      type: bigquery
+      method: oauth
+      project: neobank-warehouse
+      dataset: dbt_ci # built on every pull request, kept apart from dev and prod
+      location: EU
+      threads: 4
+      timeout_seconds: 300
+      priority: interactive
