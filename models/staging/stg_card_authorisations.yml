@@ -20,6 +20,10 @@ models:
               arguments:
                 to: ref('stg_accounts')
                 field: account_id
+              config:
+                # a new account can miss the accounts extract for up to 2 days, plus
+                # 1 day for taps just before local midnight, so recent taps get time
+                where: "date(created_at) < date_sub(current_date(), interval 3 day)"
       - name: merchant_id
         description: The merchant where the card was used.
         data_tests:

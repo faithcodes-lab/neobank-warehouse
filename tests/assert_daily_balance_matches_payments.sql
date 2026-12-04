@@ -1,6 +1,8 @@
 -- Every settled payment should land on exactly one day of the balance table,
 -- so the money in and out there must match the payments, account by account.
--- Returns the accounts where it does not.
+-- Returns the accounts where it does not. The last 3 days are left out on both
+-- sides, because a new account can be missing from the accounts extract for up
+-- to 2 days, so its newest payments have no balance rows yet.
 
 with from_payments as (
 
@@ -8,6 +10,7 @@ with from_payments as (
         account_id,
         sum(if(settlement_type = 'refund', amount_minor, -amount_minor)) as net_minor
     from {{ ref('stg_payments') }}
+    where date(created_at) < date_sub(current_date(), interval 3 day)
     group by account_id
 
 ),
@@ -18,6 +21,7 @@ from_balances as (
         account_id,
         sum(money_in_minor - money_out_minor) as net_minor
     from {{ ref('fct_account_daily_balance') }}
+    where balance_date < date_sub(current_date(), interval 3 day)
     group by account_id
 
 )
