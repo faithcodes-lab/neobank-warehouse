@@ -28,6 +28,16 @@ As of 4 December 2026. The numbers grow by a day each morning.
 | Checks per run | 12 models and 80 tests, all passing |
 | Schedule | every day at 06:17 UTC |
 
+## Dashboard
+
+[Neobank card spending](https://datastudio.google.com/reporting/abeedc96-cad6-4d85-8091-d0e076b9d775)
+is a Looker Studio report on `analytics_marts`, refreshed by the same morning run. Pick one
+currency at a time, because euros, pounds and dollars are never added together. It shows daily
+spend at the till, net spend by customer country (taken from the customer's version on the day
+of the tap), taps by status, and net spend by merchant category.
+
+![The Looker Studio dashboard, showing euro card spending](docs/images/dashboard.png)
+
 ## Architecture
 
 ```
@@ -189,6 +199,8 @@ What I would do next, roughly in order of value:
   key
 - **Inferred members**: a placeholder row for accounts that have not arrived yet, so dashboards
   never drop a late account's taps
+- **Customer history from signup**: start each customer's first version on their signup date,
+  so the 48 taps made just after local midnight on day one get a country instead of Unknown
 - **Ledger model**: double entry postings with a test that every transaction sums to zero
 - **Spending abroad** ([#39](https://github.com/faithcodes-lab/neobank-warehouse/issues/39)):
   taps in a foreign currency with exchange rates
