@@ -188,29 +188,97 @@ fixed, so the same day always produces the same data.
 
 ## Roadmap
 
-What I would do next, roughly in order of value:
+What I would do next, roughly in order of value, grouped by what each one improves.
 
-- **Stateful generator** ([#51](https://github.com/faithcodes-lab/neobank-warehouse/issues/51)):
-  make one new day per run instead of regenerating the whole history
-- **Incremental models**: once data is appended rather than rebuilt, build only the new days
-- **Faster loader**: one load job per source instead of one per file, to bring the load under a
-  few minutes
-- **Workload Identity Federation**: let GitHub Actions sign in to Google Cloud without a stored
-  key
-- **Inferred members**: a placeholder row for accounts that have not arrived yet, so dashboards
-  never drop a late account's taps
-- **Customer history from signup**: start each customer's first version on their signup date,
-  so the 21 taps made just after local midnight on 1 July get a country instead of Unknown
-- **Local dates**: keep each tap's local date beside the UTC one, so a tap just after midnight
-  on an account's opening day still finds its account (the other 26 Unknown taps)
-- **Ledger model**: double entry postings with a test that every transaction sums to zero
-- **Spending abroad** ([#39](https://github.com/faithcodes-lab/neobank-warehouse/issues/39)):
-  taps in a foreign currency with exchange rates
-- **City moves** ([#40](https://github.com/faithcodes-lab/neobank-warehouse/issues/40)): moves
-  within a country, for richer SCD2 history
-- **dbt docs site** ([#38](https://github.com/faithcodes-lab/neobank-warehouse/issues/38)):
-  publish the lineage graph and column docs
-- **Alerts and cost monitoring**: a Slack message on failure, and a check on bytes scanned per run
+### Scale and speed
+
+The first three go together: append one day, load it in one job, build only what is new. That
+turns a 40 minute full rebuild into a few minutes.
+
+**1. Stateful generator** ([#51](https://github.com/faithcodes-lab/neobank-warehouse/issues/51))
+- Today: every morning the generator remakes every day from 1 July, even though only one is new.
+- Next: it remembers where it stopped and makes only the new day, the way a real bank's systems
+  send one day at a time.
+- Why: items 2 and 3 depend on it.
+
+**2. Incremental models**
+- Today: dbt rebuilds every table from scratch on each run, which is fine for 70,000 taps.
+- Next: dbt adds only the new day's rows to the tables that already exist.
+- Why: at millions of rows a full rebuild gets slow and expensive. The cost is that late data
+  then has to be handled on purpose, which the full rebuild does for free today.
+
+**3. Faster loader**
+- Today: the loader sends one load job per file, around 600 of them one after another, and each
+  has a few seconds of fixed waiting. Loading takes about 35 minutes, almost all of it waiting.
+- Next: one load job per source, 5 in total, each taking all of that source's files at once.
+- Why: the whole pipeline would run in a few minutes instead of 40.
+
+### Security
+
+**4. Workload Identity Federation**
+- Today: GitHub Actions signs in to Google Cloud with a key stored as a secret. If it ever leaked,
+  it would work for anyone until it was replaced.
+- Next: GitHub proves who it is to Google on each run and gets a pass that expires within the
+  hour. No key is stored anywhere.
+- Why: it is the recommended way to connect the two, and removes the riskiest secret.
+
+### Data quality
+
+**5. Inferred members**
+- Today: card taps can arrive before their account (like `acc_0486`), and have no account to join
+  to until the extract catches up.
+- Next: create a placeholder account row as soon as a tap arrives, and fill in its details when
+  the real record lands.
+- Why: dashboards never drop a late account's taps, even for a day.
+
+**6. Customer history from signup**
+- Today: a customer's first version starts on the first snapshot, 1 July. 21 taps made just
+  after local midnight on 1 July fall on 30 June in UTC and find no customer, so their country
+  shows as Unknown.
+- Next: start each customer's first version on their signup date, the way accounts already start
+  on their opening date.
+- Why: those 21 taps get a country.
+
+**7. Local dates**
+- Today: everything is dated in UTC, so a tap at 00:27 in Madrid counts as the day before. 26
+  taps made just after midnight on an account's opening day land before the account exists.
+- Next: keep each tap's local date beside the UTC one.
+- Why: those 26 taps find their account, and spend per local day becomes exact.
+
+### Richer data
+
+**8. Ledger model**
+- Today: the tables record what happened, a tap and its settlement, but not the accounting.
+- Next: double entry postings, where every payment is money out of one account and into another,
+  with a test that every transaction sums to zero.
+- Why: it is how banks balance their books, and what a finance team would trust.
+
+**9. Spending abroad** ([#39](https://github.com/faithcodes-lab/neobank-warehouse/issues/39))
+- Today: a tap is always in the account's own currency.
+- Next: taps in a foreign currency, such as a euro customer paying in dollars, with a daily
+  exchange rate table to convert them.
+- Why: it is realistic, and adds a new source and conversion logic to model.
+
+**10. City moves** ([#40](https://github.com/faithcodes-lab/neobank-warehouse/issues/40))
+- Today: customers only move between five countries.
+- Next: add a city, so customers can also move within a country, such as Madrid to Barcelona.
+- Why: more realistic history, with more SCD2 versions per customer.
+
+### Usability and operations
+
+**11. dbt docs site** ([#38](https://github.com/faithcodes-lab/neobank-warehouse/issues/38))
+- Today: model and column descriptions live in YAML files, which only developers read.
+- Next: publish the site dbt generates, with a lineage graph of which model feeds which and the
+  description of every column.
+- Why: anyone can explore the warehouse without reading code.
+
+**12. Alerts and cost monitoring**
+- Today: a failed run sends a GitHub email to me, which is enough while I am the only user.
+- Next: once a team depends on it, post failures to a shared channel such as Slack or Teams,
+  and add a check on how much data each run reads, since BigQuery charges by the amount of data
+  a query reads.
+- Why: the people who use the data hear about problems quickly, and an expensive query is caught
+  before it costs money.
 
 ## Stack
 
