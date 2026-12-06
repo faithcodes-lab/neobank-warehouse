@@ -200,7 +200,9 @@ What I would do next, roughly in order of value:
 - **Inferred members**: a placeholder row for accounts that have not arrived yet, so dashboards
   never drop a late account's taps
 - **Customer history from signup**: start each customer's first version on their signup date,
-  so the 48 taps made just after local midnight on day one get a country instead of Unknown
+  so the 21 taps made just after local midnight on 1 July get a country instead of Unknown
+- **Local dates**: keep each tap's local date beside the UTC one, so a tap just after midnight
+  on an account's opening day still finds its account (the other 26 Unknown taps)
 - **Ledger model**: double entry postings with a test that every transaction sums to zero
 - **Spending abroad** ([#39](https://github.com/faithcodes-lab/neobank-warehouse/issues/39)):
   taps in a foreign currency with exchange rates
